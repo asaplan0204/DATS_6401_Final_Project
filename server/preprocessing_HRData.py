@@ -5,10 +5,19 @@ from sklearn.model_selection import train_test_split
 import numpy as np
 from sklearn.preprocessing import StandardScaler, OneHotEncoder, LabelEncoder
 import joblib
+import os
 
 # Loading the data
 #%%
-df = pd.read_csv("../data/HRDataset_coordinates.csv")
+# df = pd.read_csv("../data/HRDataset_coordinates.csv")
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = BASE_DIR.parent
+
+DATA_PATH = PROJECT_DIR / "data" / "HRDataset_coordinates.csv"
+
+df = pd.read_csv(DATA_PATH)
 
 # Filtering out termination for cause records
 #%%
@@ -137,14 +146,20 @@ print(pd.Series(y_test).value_counts())
 
 # Saving preprocessed splits
 #%%
+# np.savez(
+#     "employment_preprocessed_splits.npz",
+#     X_train=X_train,
+#     X_test=X_test,
+#     y_train=y_train,
+#     y_test=y_test
+# )
 np.savez(
-    "employment_preprocessed_splits.npz",
+    BASE_DIR / "employment_preprocessed_splits.npz",
     X_train=X_train,
     X_test=X_test,
     y_train=y_train,
     y_test=y_test
 )
-
 # Saving preprocessing objects
 #%%
 preprocessing_objects = {
@@ -155,7 +170,11 @@ preprocessing_objects = {
     "categorical_features": categorical_features
 }
 
+# joblib.dump(
+#     preprocessing_objects,
+#     "employment_preprocessing_objects.pkl"
+# )
 joblib.dump(
     preprocessing_objects,
-    "employment_preprocessing_objects.pkl"
+    BASE_DIR / "employment_preprocessing_objects.pkl"
 )

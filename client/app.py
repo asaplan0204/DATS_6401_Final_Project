@@ -8,46 +8,12 @@ import folium
 from folium.plugins import MarkerCluster
 from streamlit_folium import st_folium
 import joblib
-import os
-import subprocess
-
+import requests
 
 st.set_page_config(
     layout="wide"
 )
 
-# making the app run preprocessing and training of the model
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
-preprocessing_script = os.path.join(
-    BASE_DIR, "server", "preprocessing_HRData.py"
-)
-
-training_script = os.path.join(
-    BASE_DIR, "server", "train_model.py"
-)
-
-model_path = os.path.join(BASE_DIR, "model.joblib")
-
-if not os.path.exists(model_path):
-
-    with st.spinner("Preprocessing HR data..."):
-
-        subprocess.run(
-            ["python", preprocessing_script],
-            check=True,
-            cwd=BASE_DIR
-        )
-
-    with st.spinner("Training Random Forest model..."):
-
-        subprocess.run(
-            ["python", training_script],
-            check=True,
-            cwd=BASE_DIR
-        )
-
-model = joblib.load(model_path)
 
 @st.cache_data
 def load_data():
@@ -557,92 +523,266 @@ with tab4:
 
 with tab5:
     st.header("ML")
-    @st.cache_data
-    def load_model_metrics():
-        return pd.read_csv("../server/trained_model_results.csv")
-    
-    model_metrics = load_model_metrics()
-
-    st.subheader("Random Forest Model Performance")
-
-    col1, col2, col3, col4, col5 = st.columns(5)
-
-    with col1:
-        st.metric(
-            label="Accuracy",
-            value=f"{model_metrics.loc[model_metrics['Metric'] == 'Accuracy', 'Test Score'].iloc[0]:.2%}"
-        )
-
-    with col2:
-        st.metric(
-            label="Precision",
-            value=f"{model_metrics.loc[model_metrics['Metric'] == 'Precision', 'Test Score'].iloc[0]:.2%}"
-        )
-
-    with col3:
-        st.metric(
-            label="Recall",
-            value=f"{model_metrics.loc[model_metrics['Metric'] == 'Recall', 'Test Score'].iloc[0]:.2%}"
-        )
-
-    with col4:
-        st.metric(
-            label="F1-Score",
-            value=f"{model_metrics.loc[model_metrics['Metric'] == 'F1-Score', 'Test Score'].iloc[0]:.2%}"
-        )
-
-    with col5:
-        st.metric(
-            label="ROC-AUC",
-            value=f"{model_metrics.loc[model_metrics['Metric'] == 'ROC-AUC', 'Test Score'].iloc[0]:.2%}"
-        )
-
-    model_metrics = load_model_metrics()
-
-
-    # Cache trained model and preprocessing objects
-    @st.cache_resource
-    def load_model():
-        model = joblib.load("../server/employment_random_forest.pkl")
-
-        preprocessing_objects = joblib.load(
-            "../server/employment_preprocessing_objects.pkl"
-        )
-
-        return model, preprocessing_objects
-
-
-    # Load model and preprocessing objects
-    rf_model, preprocessing_objects = load_model()
-
-    @st.cache_data
-    def load_html(file_path):
-        with open(file_path, "r", encoding="utf-8") as f:
-            return f.read()
-    # ROC Curve
-    roc_html = load_html("../server/employment_roc_curve.html")
-
-    components.html(
-        roc_html,
-        height=550,
-        scrolling=False
+    option = st.segmented_control(
+        "Change Title Name",
+        ["Model Performance", "Live Prediction"],
+        default="Model Performance"
     )
 
-    # Confusion Matrix
-    cm_html = load_html("../server/employment_confusion_matrix.html")
+    if option == "Model Performance":
+        @st.cache_data
+        def load_model_metrics():
+            return pd.read_csv("../server/trained_model_results.csv")
+        
+        model_metrics = load_model_metrics()
 
-    components.html(
-        cm_html,
-        height=550,
-        scrolling=False
-    )
+        st.subheader("Random Forest Model Performance")
 
-    # Feature Importance
-    importance_html = load_html("../server/employment_feature_importance.html")
+        col1, col2, col3, col4, col5 = st.columns(5)
 
-    components.html(
-        importance_html,
-        height=650,
-        scrolling=True
-    )
+        with col1:
+            st.metric(
+                label="Accuracy",
+                value=f"{model_metrics.loc[model_metrics['Metric'] == 'Accuracy', 'Test Score'].iloc[0]:.2%}"
+            )
+
+        with col2:
+            st.metric(
+                label="Precision",
+                value=f"{model_metrics.loc[model_metrics['Metric'] == 'Precision', 'Test Score'].iloc[0]:.2%}"
+            )
+
+        with col3:
+            st.metric(
+                label="Recall",
+                value=f"{model_metrics.loc[model_metrics['Metric'] == 'Recall', 'Test Score'].iloc[0]:.2%}"
+            )
+
+        with col4:
+            st.metric(
+                label="F1-Score",
+                value=f"{model_metrics.loc[model_metrics['Metric'] == 'F1-Score', 'Test Score'].iloc[0]:.2%}"
+            )
+
+        with col5:
+            st.metric(
+                label="ROC-AUC",
+                value=f"{model_metrics.loc[model_metrics['Metric'] == 'ROC-AUC', 'Test Score'].iloc[0]:.2%}"
+            )
+
+        model_metrics = load_model_metrics()
+
+
+        # Cache trained model and preprocessing objects
+        @st.cache_resource
+        def load_model():
+            model = joblib.load("../server/employment_random_forest.pkl")
+
+            preprocessing_objects = joblib.load(
+                "../server/employment_preprocessing_objects.pkl"
+            )
+
+            return model, preprocessing_objects
+
+
+        rf_model, preprocessing_objects = load_model()
+
+        @st.cache_data
+        def load_html(file_path):
+            with open(file_path, "r", encoding="utf-8") as f:
+                return f.read()
+
+        # Feature Importance
+        importance_html = load_html("../server/employment_feature_importance.html")
+
+        components.html(
+            importance_html,
+            height=650,
+            scrolling=True
+        )
+
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            roc_html = load_html("../server/employment_roc_curve.html")
+
+            components.html(
+                roc_html,
+                height=550,
+                scrolling=False
+            )
+
+        with col2:
+        # Confusion Matrix
+            cm_html = load_html("../server/employment_confusion_matrix.html")
+
+            components.html(
+                cm_html,
+                height=550,
+                scrolling=False
+            )
+
+
+    if option == "Live Prediction":
+        API_URL = "http://127.0.0.1:8000/predict"
+
+        st.header("Employee Employment Prediction")
+
+        with st.form("employee_prediction_form"):
+
+            st.subheader("Employee Information")
+
+            st.markdown("### Demographics")
+
+            sex = st.selectbox(
+                "Sex",
+                ["F", "M"]
+            )
+
+            marital_desc = st.selectbox(
+                "Marital Status",
+                ["Married", "Single", "Divorced", "Separated", "Widowed"]
+            )
+
+            race_desc = st.selectbox(
+                "Race",
+                ["White", "Black or African American",
+                "Asian", "Hispanic", "American Indian or Alaska Native",
+                "Two or more races"]
+            )
+
+            st.markdown("### Employment Information")
+
+            salary = st.number_input(
+                "Salary",
+                min_value=0,
+                value=60000
+            )
+
+            department = st.selectbox(
+                "Department",
+                [
+                    "Production",
+                    "IT/IS",
+                    "Sales",
+                    "Software Engineering",
+                    "Admin Offices",
+                    "Executive Office"
+                ]
+            )
+
+            position = st.text_input(
+                "Position",
+                value="Production Technician I"
+            )
+
+            st.markdown("### Performance Information")
+
+            performance = st.selectbox(
+                "Performance Score",
+                [
+                    "Exceeds",
+                    "Fully Meets",
+                    "Needs Improvement",
+                    "PIP"
+                ]
+            )
+
+            days_late = st.number_input(
+                "Days Late in Last 30 Days",
+                min_value=0,
+                value=0
+            )
+
+            absences = st.number_input(
+                "Absences",
+                min_value=0,
+                value=5
+            )
+
+            submitted = st.form_submit_button(
+                "Predict Employment Outcome"
+            )
+
+
+        if submitted:
+
+            employee_data = {
+                "Sex": sex,
+                "MaritalDesc": marital_desc,
+                "RaceDesc": race_desc,
+                "Salary": salary,
+                "Department": department,
+                "Position": position,
+                "PerformanceScore": performance,
+                "DaysLateLast30": days_late,
+                "Absences": absences
+            }
+
+            try:
+
+                response = requests.post(
+                    API_URL,
+                    json={"features": employee_data},
+                    timeout=30
+                )
+
+                if response.status_code == 200:
+
+                    result = response.json()
+
+                    prediction = result["prediction"]
+                    status_mapping = {
+                        "0": "Active Employee",
+                        "1": "Voluntarily Terminated Employee"
+                    }
+
+                    prediction = status_mapping.get(
+                        str(prediction),
+                        str(prediction)
+                    )
+
+
+                    probabilities = result["probabilities"]
+
+                    status_mapping = {
+                        "0": "Active Employee",
+                        "1": "Voluntarily Terminated Employee"
+                    }
+
+                    st.subheader("Prediction Results")
+
+                    st.write(
+                        f"Predicted Employment Status: **{prediction}**"
+                    )
+
+                    st.subheader("Prediction Probabilities")
+
+                    for label, probability in probabilities.items():
+
+                        status = status_mapping.get(str(label), str(label))
+
+                        st.write(
+                            f"{status}: {probability:.2%}"
+                        )
+
+                        st.progress(probability)
+                else:
+
+                    st.error(response.json()["detail"])
+
+            except requests.exceptions.ConnectionError:
+
+                st.error(
+                    "Could not connect to the FastAPI server. "
+                    "Make sure the server is running."
+                )
+
+            except requests.exceptions.Timeout:
+
+                st.error(
+                    "The prediction request timed out."
+                )
+
+
 
