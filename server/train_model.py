@@ -10,36 +10,23 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
     f1_score,
-    roc_auc_score
+    roc_auc_score,
+    roc_curve,
+    confusion_matrix
 )
+
 import plotly.express as px
 import plotly.graph_objects as go
-from sklearn.metrics import roc_curve
-from sklearn.metrics import confusion_matrix
 
 #%%
 # Load preprocessed arrays
 data = np.load("employment_preprocessed_splits.npz")
 
 X_train = data["X_train"]
-X_val = data["X_val"]
 X_test = data["X_test"]
 
 y_train = data["y_train"]
-y_val = data["y_val"]
 y_test = data["y_test"]
-
-#%%
-# Combine training and validation datasets
-X_train_final = np.concatenate(
-    [X_train, X_val],
-    axis=0
-)
-
-y_train_final = np.concatenate(
-    [y_train.ravel(), y_val.ravel()],
-    axis=0
-)
 
 #%%
 # Load preprocessing objects
@@ -50,7 +37,7 @@ preprocessing_objects = joblib.load(
 #%%
 # Initialize final Random Forest Classifier
 final_rf = RandomForestClassifier(
-    n_estimators=10,
+    n_estimators=50,
     max_depth=None,
     min_samples_split=2,
     min_samples_leaf=1,
@@ -62,8 +49,8 @@ final_rf = RandomForestClassifier(
 #%%
 # Train final model
 final_rf.fit(
-    X_train_final,
-    y_train_final
+    X_train,
+    y_train
 )
 
 #%%
@@ -72,23 +59,27 @@ y_test_pred = final_rf.predict(X_test)
 y_test_prob = final_rf.predict_proba(X_test)[:, 1]
 
 test_accuracy = accuracy_score(y_test, y_test_pred)
+
 test_precision = precision_score(
     y_test, y_test_pred, zero_division=0
 )
+
 test_recall = recall_score(
     y_test, y_test_pred, zero_division=0
 )
+
 test_f1 = f1_score(
     y_test, y_test_pred, zero_division=0
 )
+
 test_auc = roc_auc_score(
     y_test, y_test_prob
 )
 
 #%%
 # Print final test results
-print("Final Random Forest Model (10 Trees)")
-print("-------------------------------------")
+print("Random Forest Model (50 Tree)")
+print("-----------------------------------")
 print("Test Accuracy:", test_accuracy)
 print("Test Precision:", test_precision)
 print("Test Recall:", test_recall)
@@ -109,6 +100,8 @@ joblib.dump(
     "employment_preprocessing_objects.pkl"
 )
 
+#%%
+# Save test metrics
 test_metrics = pd.DataFrame({
     "Metric": [
         "Accuracy",
@@ -131,8 +124,8 @@ test_metrics.to_csv(
     index=False
 )
 
-# Saving ROC curve to be showed in app
 #%%
+# Saving ROC curve
 fpr, tpr, thresholds = roc_curve(
     y_test,
     y_test_prob
@@ -173,11 +166,11 @@ fig_roc.update_layout(
 fig_roc.write_html(
     "employment_roc_curve.html"
 )
+
 print("ROC curve saved")
 
-
-# Saving confusion matrix to be shown in app
 #%%
+# Saving confusion matrix
 cm = confusion_matrix(
     y_test,
     y_test_pred
@@ -209,9 +202,8 @@ fig_cm.write_html(
 
 print("Confusion matrix saved")
 
-
-# Saving feature importance chart to be shown in app
 #%%
+# Saving feature importance chart
 feature_importance = final_rf.feature_importances_
 
 numeric_feature_names = preprocessing_objects["numeric_features"]

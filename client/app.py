@@ -8,15 +8,50 @@ import folium
 from folium.plugins import MarkerCluster
 from streamlit_folium import st_folium
 import joblib
+import os
+import subprocess
 
 
 st.set_page_config(
     layout="wide"
 )
 
+# making the app run preprocessing and training of the model
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+preprocessing_script = os.path.join(
+    BASE_DIR, "server", "preprocessing_HRData.py"
+)
+
+training_script = os.path.join(
+    BASE_DIR, "server", "train_model.py"
+)
+
+model_path = os.path.join(BASE_DIR, "model.joblib")
+
+if not os.path.exists(model_path):
+
+    with st.spinner("Preprocessing HR data..."):
+
+        subprocess.run(
+            ["python", preprocessing_script],
+            check=True,
+            cwd=BASE_DIR
+        )
+
+    with st.spinner("Training Random Forest model..."):
+
+        subprocess.run(
+            ["python", training_script],
+            check=True,
+            cwd=BASE_DIR
+        )
+
+model = joblib.load(model_path)
+
 @st.cache_data
 def load_data():
-    return pd.read_csv("HRDataset_coordinates.csv")
+    return pd.read_csv("../data/HRDataset_coordinates.csv")
 
 df = load_data()
 
@@ -137,6 +172,7 @@ with tab2:
             str(target),
             arrows="to"
         )
+
 
     net.set_options("""
     var options = {
@@ -523,7 +559,7 @@ with tab5:
     st.header("ML")
     @st.cache_data
     def load_model_metrics():
-        return pd.read_csv("trained_model_results.csv")
+        return pd.read_csv("../server/trained_model_results.csv")
     
     model_metrics = load_model_metrics()
 
@@ -567,10 +603,10 @@ with tab5:
     # Cache trained model and preprocessing objects
     @st.cache_resource
     def load_model():
-        model = joblib.load("employment_random_forest.pkl")
+        model = joblib.load("../server/employment_random_forest.pkl")
 
         preprocessing_objects = joblib.load(
-            "employment_preprocessing_objects.pkl"
+            "../server/employment_preprocessing_objects.pkl"
         )
 
         return model, preprocessing_objects
@@ -584,7 +620,7 @@ with tab5:
         with open(file_path, "r", encoding="utf-8") as f:
             return f.read()
     # ROC Curve
-    roc_html = load_html("employment_roc_curve.html")
+    roc_html = load_html("../server/employment_roc_curve.html")
 
     components.html(
         roc_html,
@@ -593,7 +629,7 @@ with tab5:
     )
 
     # Confusion Matrix
-    cm_html = load_html("employment_confusion_matrix.html")
+    cm_html = load_html("../server/employment_confusion_matrix.html")
 
     components.html(
         cm_html,
@@ -602,7 +638,7 @@ with tab5:
     )
 
     # Feature Importance
-    importance_html = load_html("employment_feature_importance.html")
+    importance_html = load_html("../server/employment_feature_importance.html")
 
     components.html(
         importance_html,
