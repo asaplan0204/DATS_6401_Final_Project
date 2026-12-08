@@ -6,4 +6,3 @@ plotly==6.1.2
 fastapi==0.115.12
 uvicorn==0.34.2
 pydantic==2.11.4
-Python 3.12.10
