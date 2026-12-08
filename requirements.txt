@@ -1,0 +1,8 @@
+streamlit
+pandas
+networkx
+pyvis
+plotly
+folium
+streamlit-folium
+joblib
