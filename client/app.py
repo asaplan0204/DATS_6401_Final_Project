@@ -624,7 +624,8 @@ with tab5:
 
 
     if option == "Live Prediction":
-        API_URL = "http://127.0.0.1:8000/predict"
+        # API_URL = "http://127.0.0.1:8000/predict"
+        API_URL = "https://hr-employment-api-gvmh.onrender.com/predict"
 
         st.header("Employee Employment Prediction")
 
@@ -724,7 +725,7 @@ with tab5:
                 response = requests.post(
                     API_URL,
                     json={"features": employee_data},
-                    timeout=30
+                    timeout=60
                 )
 
                 if response.status_code == 200:
@@ -732,6 +733,7 @@ with tab5:
                     result = response.json()
 
                     prediction = result["prediction"]
+
                     status_mapping = {
                         "0": "Active Employee",
                         "1": "Voluntarily Terminated Employee"
@@ -742,13 +744,7 @@ with tab5:
                         str(prediction)
                     )
 
-
                     probabilities = result["probabilities"]
-
-                    status_mapping = {
-                        "0": "Active Employee",
-                        "1": "Voluntarily Terminated Employee"
-                    }
 
                     st.subheader("Prediction Results")
 
@@ -760,29 +756,98 @@ with tab5:
 
                     for label, probability in probabilities.items():
 
-                        status = status_mapping.get(str(label), str(label))
-
-                        st.write(
-                            f"{status}: {probability:.2%}"
+                        status = status_mapping.get(
+                            str(label),
+                            str(label)
                         )
 
+                        st.write(f"{status}: {probability:.2%}")
+
                         st.progress(probability)
+
                 else:
 
-                    st.error(response.json()["detail"])
+                    st.error(
+                        f"API Error ({response.status_code}): "
+                        f"{response.text}"
+                    )
 
             except requests.exceptions.ConnectionError:
 
-                st.error(
-                    "Could not connect to the FastAPI server. "
-                    "Make sure the server is running."
-                )
+                st.error("Could not connect to the deployed FastAPI server.")
 
             except requests.exceptions.Timeout:
 
-                st.error(
-                    "The prediction request timed out."
-                )
+                st.error("The prediction request timed out.")
+
+            except Exception as e:
+
+                st.error(f"Unexpected error: {e}")
+
+            # try:
+
+            #     response = requests.post(
+            #         API_URL,
+            #         json={"features": employee_data},
+            #         timeout=30
+            #     )
+
+            #     if response.status_code == 200:
+
+            #         result = response.json()
+
+            #         prediction = result["prediction"]
+            #         status_mapping = {
+            #             "0": "Active Employee",
+            #             "1": "Voluntarily Terminated Employee"
+            #         }
+
+            #         prediction = status_mapping.get(
+            #             str(prediction),
+            #             str(prediction)
+            #         )
+
+
+            #         probabilities = result["probabilities"]
+
+            #         status_mapping = {
+            #             "0": "Active Employee",
+            #             "1": "Voluntarily Terminated Employee"
+            #         }
+
+            #         st.subheader("Prediction Results")
+
+            #         st.write(
+            #             f"Predicted Employment Status: **{prediction}**"
+            #         )
+
+            #         st.subheader("Prediction Probabilities")
+
+            #         for label, probability in probabilities.items():
+
+            #             status = status_mapping.get(str(label), str(label))
+
+            #             st.write(
+            #                 f"{status}: {probability:.2%}"
+            #             )
+
+            #             st.progress(probability)
+            #     else:
+
+            #         st.error(response.json()["detail"])
+
+            # except requests.exceptions.ConnectionError:
+
+            #     st.error(
+            #         "Could not connect to the FastAPI server. "
+            #         "Make sure the server is running."
+            #     )
+
+            # except requests.exceptions.Timeout:
+
+            #     st.error(
+            #         "The prediction request timed out."
+            #     )
 
 
 
