@@ -8,11 +8,6 @@ import numpy as np
 import pandas as pd
 import joblib
 
-
-# ----------------------------------
-# File paths
-# ----------------------------------
-
 BASE_DIR = Path(__file__).resolve().parent
 
 MODEL_PATH = BASE_DIR / "employment_random_forest.pkl"
@@ -21,10 +16,6 @@ PREPROCESSING_PATH = (
     BASE_DIR / "employment_preprocessing_objects.pkl"
 )
 
-
-# ----------------------------------
-# Feature definitions
-# ----------------------------------
 
 columns_to_keep = [
     "Sex",
@@ -59,10 +50,6 @@ categorical_features = [
 feature_columns = numeric_features + categorical_features
 
 
-# ----------------------------------
-# Load trained model
-# ----------------------------------
-
 model = joblib.load(MODEL_PATH)
 
 preprocessing_objects = joblib.load(
@@ -71,7 +58,6 @@ preprocessing_objects = joblib.load(
 
 encoder = preprocessing_objects["encoder"]
 
-# Use the feature definitions saved during preprocessing
 numeric_features = list(
     preprocessing_objects["numeric_features"]
 )
@@ -81,20 +67,12 @@ categorical_features = list(
 )
 
 
-# ----------------------------------
-# Initialize FastAPI
-# ----------------------------------
-
 app = FastAPI(
     title="HR Employment Prediction API",
     description="Random Forest Employee Employment Prediction",
     version="1.0"
 )
 
-
-# ----------------------------------
-# CORS configuration
-# ----------------------------------
 
 app.add_middleware(
     CORSMiddleware,
@@ -107,18 +85,9 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
-
-# ----------------------------------
-# Request format
-# ----------------------------------
-
 class EmployeeInput(BaseModel):
     features: dict
 
-
-# ----------------------------------
-# Home endpoint
-# ----------------------------------
 
 @app.get("/")
 def home():
@@ -127,10 +96,6 @@ def home():
         "message": "HR Employment Prediction API is running"
     }
 
-
-# ----------------------------------
-# Health check
-# ----------------------------------
 
 @app.get("/health")
 def health():
@@ -145,21 +110,15 @@ def health():
     }
 
 
-# ----------------------------------
-# Prediction endpoint
-# ----------------------------------
-
 @app.post("/predict")
 def predict(employee: EmployeeInput):
 
     try:
 
-        # Convert input into DataFrame
         input_df = pd.DataFrame(
             [employee.features]
         )
 
-        # Check required columns
         required_features = (
             numeric_features + categorical_features
         )
@@ -176,20 +135,16 @@ def predict(employee: EmployeeInput):
                 detail=f"Missing features: {missing_features}"
             )
 
-        # Arrange columns in training order
         numeric_df = input_df[numeric_features]
 
         categorical_df = input_df[categorical_features]
 
-        # Convert numeric features
         numeric_df = numeric_df.astype(float)
 
-        # One-hot encode categorical variables
         categorical_encoded = encoder.transform(
             categorical_df
         )
 
-        # Combine numerical and categorical features
         X_input = np.concatenate(
             [
                 numeric_df.to_numpy(),
@@ -198,15 +153,12 @@ def predict(employee: EmployeeInput):
             axis=1
         )
 
-        # Make prediction
         prediction = model.predict(X_input)[0]
 
-        # Get prediction probabilities
         probabilities = model.predict_proba(
             X_input
         )[0]
 
-        # Map probabilities to class labels
         probability_results = {
             str(label): float(probability)
             for label, probability in zip(

@@ -17,19 +17,10 @@ from sklearn.metrics import (
 
 import plotly.express as px
 import plotly.graph_objects as go
-from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent
 #%%
 # Load preprocessed arrays
-# data = np.load("employment_preprocessed_splits.npz")
-data = np.load(
-    BASE_DIR / "employment_preprocessed_splits.npz"
-)
-
-preprocessing_objects = joblib.load(
-    BASE_DIR / "employment_preprocessing_objects.pkl"
-)
+data = np.load("employment_preprocessed_splits.npz")
 
 X_train = data["X_train"]
 X_test = data["X_test"]
@@ -97,13 +88,9 @@ print("Test ROC-AUC:", test_auc)
 
 #%%
 # Save trained model
-# joblib.dump(
-#     final_rf,
-#     "employment_random_forest.pkl"
-# )
 joblib.dump(
     final_rf,
-    BASE_DIR / "employment_random_forest.pkl"
+    "employment_random_forest.pkl"
 )
 
 #%%
@@ -132,12 +119,8 @@ test_metrics = pd.DataFrame({
     ]
 })
 
-# test_metrics.to_csv(
-#     "trained_model_results.csv",
-#     index=False
-# )
 test_metrics.to_csv(
-    BASE_DIR / "trained_model_results.csv",
+    "trained_model_results.csv",
     index=False
 )
 
@@ -180,11 +163,8 @@ fig_roc.update_layout(
     template="plotly_white"
 )
 
-# fig_roc.write_html(
-#     "employment_roc_curve.html"
-# )
 fig_roc.write_html(
-    BASE_DIR / "employment_roc_curve.html"
+    "employment_roc_curve.html"
 )
 
 print("ROC curve saved")
@@ -216,12 +196,10 @@ fig_cm.update_layout(
     template="plotly_white"
 )
 
-# fig_cm.write_html(
-#     "employment_confusion_matrix.html"
-# )
 fig_cm.write_html(
-    BASE_DIR / "employment_confusion_matrix.html"
+    "employment_confusion_matrix.html"
 )
+
 print("Confusion matrix saved")
 
 #%%
@@ -277,11 +255,8 @@ fig_importance.update_layout(
     template="plotly_white"
 )
 
-# fig_importance.write_html(
-#     "employment_feature_importance.html"
-# )
 fig_importance.write_html(
-    BASE_DIR / "employment_feature_importance.html"
+    "employment_feature_importance.html"
 )
 
 print("Feature importance chart saved")
