@@ -1,8 +1,8 @@
-numpy==2.2.6
-pandas==2.2.3
-scikit-learn==1.6.1
-joblib==1.5.1
-plotly==6.1.2
-fastapi==0.115.12
-uvicorn==0.34.2
-pydantic==2.11.4
+numpy
+pandas
+scikit-learn
+joblib
+plotly
+fastapi
+uvicorn
+pydantic
