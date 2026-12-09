@@ -14,6 +14,10 @@ st.set_page_config(
     layout="wide"
 )
 
+st.markdown(
+    "<h1 style='text-align: center;'>Decoding The Workforce</h1>",
+    unsafe_allow_html=True
+)
 
 @st.cache_data
 def load_data():
@@ -21,22 +25,40 @@ def load_data():
 
 df = load_data()
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs(
-    ["Home Page", "Network", "Text", "Map", "ML"]
+tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs(
+    ["Home Page", "Hierarchical Structure", "Employment Overview", "Employment Geographic Distribution", "Predictive Analystics", "Deciphered Insights", "About the App"]
 )
 
 with tab1:
-    st.header("intro")
+    st.header("Question:")
+    st.write("Looking directly at the raw data what trends or patterns can you decipher?")
 
-    st.subheader("Dataset Head")
-    st.dataframe(df.head(10))
+    col1, col2 = st.columns(2)
 
-    st.subheader("Dataset Tail")
-    st.dataframe(df.tail(10))
+    with col1:
+        st.subheader("First 10 records:")
+        st.dataframe(df.head(10))
+
+    with col2:
+        st.subheader("Last 10 records:")
+        st.dataframe(df.tail(10))
+
+    if st.button("Click to display solution:"):
+        st.write("The reality is that identifying trends and patterns of raw data can be and usually is very difficult.  " \
+        "A solution to deciphering raw data for the insights it has to offer is visualizing the data.  This web application "
+        "is going to deep dive into a workforce, and examine its hierarchical structure, employment overview, employment " \
+        "distribution, and a random forest classifier.")
 
 with tab2:
 
-    st.header("Organizational Network")
+    st.header("Workforce Hierarchical Structure")
+    st.markdown("""
+    Explore the hierarchical structure of the workforce through this interactive directed network graph visualization.  Each node represents 
+    an individual employee for the workforce. Each directed edge represents a reporting relationship, where the node at the incoming end represents 
+    the manager and the node at the outgoing end represents the employee reporting to that manager. If a node is clicked on it will display the employee’s 
+    position, name, employee ID, department name, and department ID.  The visualization can be filtered by department ID, and the colors of the nodes represent 
+    which department the node is a part of.
+    """)
 
     departments = sorted(df["DeptID"].dropna().unique().tolist())
 
@@ -155,6 +177,18 @@ with tab2:
     
     html = net.generate_html()
 
+    st.markdown("""
+    Color legend:
+    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+    <span style="color: #984ea3;">●</span> Department 1 |
+    <span style="color: #ffff33;">●</span> Department 2 |
+    <span style="color: #377eb8;">●</span> Department 3 |
+    <span style="color: #4daf4a;">●</span> Department 4 |
+    <span style="color: #e41a1c;">●</span> Department 5 |
+    <span style="color: #ff7f00;">●</span> Department 6 |
+  
+    </div>
+    """,unsafe_allow_html=True)
     components.html(
         html,
         height=800,
@@ -163,7 +197,12 @@ with tab2:
  
 
 with tab3:
-    st.header("Text")
+    st.header("Employment Overview")
+    st.markdown("""
+    Explore the employment overview through interactive bar charts.  Each bar chart represents a different avenue of insights that can 
+    be gained from observing them.  Demographics about the employees can be observed.  Employment status and recruitment can be observed.  
+    Employment performance can be observed.  
+    """)
 
     @st.cache_data
     def get_frequency(data, column, filter_column=None, filter_value=None):
@@ -178,8 +217,8 @@ with tab3:
         return counts
 
     option = st.segmented_control(
-        "Change Title Name",
-        ["Demographics", "Employment", "Performance"],
+        "Explore",
+        ["Demographics", "Employee Status and Recruitment", "Performance"],
         default="Demographics"
     )
 
@@ -269,7 +308,7 @@ with tab3:
                 use_container_width=True
             )
 
-    if option == "Employment":
+    if option == "Employee Status and Recruitment":
         col1, col2 = st.columns(2)
 
         with col1:
@@ -514,6 +553,11 @@ with tab4:
 
     with col2:
         st.title("Employee Geographic Distribution")
+        st.markdown("""
+            Explore the distribution of employees through this interactive map visualization.  Each individual point on the map represents an employee.  
+            When a point is clicked on it will display the employee’s name, department name, department ID, position, state, and zip code.  Each point on the 
+            map is a color that represents the department that the point is in.  
+        """)
         st_folium(
             m,
             width=1200,
@@ -522,9 +566,16 @@ with tab4:
         )
 
 with tab5:
-    st.header("ML")
+    st.header("Random Forest Classifier")
+    st.markdown("""
+        This model is investigating employment status, whether an employee is active or if the employee was voluntarily terminated.  
+        The features used are employee sex, marital status, race, salary, department, position, performance score, late days in the last 30 days, 
+        and absences. The model being used for predictive analytics is a random forest classifier that uses 50 trees per iteration.  The model is 
+        trained with 80 percent of the data, and is tested using the other 20 percent of the data.  Under model performance, the feature importance, 
+        confusion matrix, and roc curve can be examined.  While under live prediction, users can test the model and make live predictions.  
+    """)
     option = st.segmented_control(
-        "Change Title Name",
+        "Explore",
         ["Model Performance", "Live Prediction"],
         default="Model Performance"
     )
@@ -624,8 +675,8 @@ with tab5:
 
 
     if option == "Live Prediction":
-        # API_URL = "http://127.0.0.1:8000/predict"
-        API_URL = "https://hr-employment-api-gvmh.onrender.com/predict"
+        API_URL = "http://127.0.0.1:8000/predict"
+        # API_URL = "https://hr-employment-api-gvmh.onrender.com/predict"
 
         st.header("Employee Employment Prediction")
 
@@ -725,7 +776,7 @@ with tab5:
                 response = requests.post(
                     API_URL,
                     json={"features": employee_data},
-                    timeout=60
+                    timeout=30
                 )
 
                 if response.status_code == 200:
@@ -733,7 +784,6 @@ with tab5:
                     result = response.json()
 
                     prediction = result["prediction"]
-
                     status_mapping = {
                         "0": "Active Employee",
                         "1": "Voluntarily Terminated Employee"
@@ -744,7 +794,13 @@ with tab5:
                         str(prediction)
                     )
 
+
                     probabilities = result["probabilities"]
+
+                    status_mapping = {
+                        "0": "Active Employee",
+                        "1": "Voluntarily Terminated Employee"
+                    }
 
                     st.subheader("Prediction Results")
 
@@ -756,98 +812,100 @@ with tab5:
 
                     for label, probability in probabilities.items():
 
-                        status = status_mapping.get(
-                            str(label),
-                            str(label)
+                        status = status_mapping.get(str(label), str(label))
+
+                        st.write(
+                            f"{status}: {probability:.2%}"
                         )
 
-                        st.write(f"{status}: {probability:.2%}")
-
                         st.progress(probability)
-
                 else:
 
-                    st.error(
-                        f"API Error ({response.status_code}): "
-                        f"{response.text}"
-                    )
+                    st.error(response.json()["detail"])
 
             except requests.exceptions.ConnectionError:
 
-                st.error("Could not connect to the deployed FastAPI server.")
+                st.error(
+                    "Could not connect to the FastAPI server. "
+                    "Make sure the server is running."
+                )
 
             except requests.exceptions.Timeout:
 
-                st.error("The prediction request timed out.")
-
-            except Exception as e:
-
-                st.error(f"Unexpected error: {e}")
-
-            # try:
-
-            #     response = requests.post(
-            #         API_URL,
-            #         json={"features": employee_data},
-            #         timeout=30
-            #     )
-
-            #     if response.status_code == 200:
-
-            #         result = response.json()
-
-            #         prediction = result["prediction"]
-            #         status_mapping = {
-            #             "0": "Active Employee",
-            #             "1": "Voluntarily Terminated Employee"
-            #         }
-
-            #         prediction = status_mapping.get(
-            #             str(prediction),
-            #             str(prediction)
-            #         )
+                st.error(
+                    "The prediction request timed out."
+                )
 
 
-            #         probabilities = result["probabilities"]
+with tab6:
+    st.header("Employee Hierarchical Structure Insights:")
+    st.markdown("""
+        When looking at the directed network graph, many insights of the workforce hierarchy are present.  It can be seen that some departments 
+        such as department 2 have very few employees whereas department 6 has many employees.  It can also be seen that the amount of employees 
+        that a manager manages is not consistent across each manager.  Some managers have many employees and some have very few.  The network 
+        indicates that some employees are managed by managers from different departments.  If department 3 and 4 are selected it can be observed 
+        that employees of one department are managed by employees of a different department.
+    """)
 
-            #         status_mapping = {
-            #             "0": "Active Employee",
-            #             "1": "Voluntarily Terminated Employee"
-            #         }
+    st.header("Demographics Insights:")
+    st.markdown("""
+        The charts indicate that this workforce has seen more female employees than male employees.  It also has seen a majority of single and 
+        married employees than divorced, separated, or widowed employees.  Majority of the employees in the workforce are either white, african 
+        american, or asian with very few mixed race, american indian, or hispanic employees.  This tells us the popular demographics of the employees 
+        within the workforce.  It also can indicate which demographics the workforce should look to expand and diversify.
+    """)
 
-            #         st.subheader("Prediction Results")
+    st.header("Employee Status and Recruitment Insights:")
+    st.markdown("""
+        It can be seen that indeed, linkiden, and google search are the top 3 recruitment sources.  Knowing which recruitment sources are more 
+        favorable allows the workforce to invest more into the sources that are working rather than investing in less favorable sources.   The majority 
+        of employee records in the dataset are active while a third is voluntarily terminated and a small percentage is terminated for cause.  This shows 
+        that the workforce has a positive employee retention. 
+    """)
 
-            #         st.write(
-            #             f"Predicted Employment Status: **{prediction}**"
-            #         )
+    st.header("Employee Performance Insights:")
+    st.markdown("""
+        The majority of the active employees performance scores are fully meets or exceeds, indicating the majority of active employees are doing their 
+        jobs with great performance.  Looking at voluntarily terminated employees, the majority of them had good performance scores.  Looking at the reasons 
+        they left shows that the majority found better opportunities while some were just unhappy.  Looking at the terminated for cause, it was almost an even 
+        amount of good and bad performance scores.  With the majority reasons of termination being attendance and performance.  These charts give good insights 
+        into how active employees are doing, and why terminated employees were terminated.  
+    """)
 
-            #         st.subheader("Prediction Probabilities")
+    st.header("Employee Geographic Distribution Insights:")
+    st.markdown("""
+        The map gives insights into how employees are distributed across the United States of America.  It shows that the majority of employees live in the 
+        New England area, such as Massachusetts or Connecticut.  However, it also shows that there are employees spread throughout the United States.  Some 
+        employees live on the west coast, while some live in the south and midwest.  This map suggests that the workforce allows remote, hybrid, and in person work.  
+        Of course the people that live in the New England area probably do in person or hybrid work since they are grouped very close to each other.  However, I 
+        cannot imagine someone living in Oregon commuting across the country everyday or some days every week for a job that resides on the east coast.
+    """)
 
-            #         for label, probability in probabilities.items():
+    st.header("Model Performance Ingishts:")
+    st.markdown("""
+        The feature importance chart tells us that the two most important features for predicting if an employee is active or voluntarily terminated are salary and 
+        absences.  Indicating that salary and absences are super influential in predicting an employee's employment status.  However, the models performance metrics, 
+        roc curve, and confusion matrix indicate that this is not a super reliable model.  The model does more than half the time classify correctly, but it is not 
+        safe to say that the model is performing to a high standard.  This could be due to the limited amount of data inside the dataset, and the fact that there is 
+        an imbalance among active and voluntarily terminated employees.  There are about 207 active employees and only 88 voluntarily terminated employees.  If you 
+        look at the confusion matrix the imbalance can be seen with the largest number being true positive for active employees, and the smallest number being true 
+        negative for voluntarily terminated employees.  This shows that the active value for employment status is dominating the voluntarily terminated value because 
+        of the imbalance in values.
+    """)
 
-            #             status = status_mapping.get(str(label), str(label))
+    st.header("Live Prediction Insights:")
+    st.markdown("""
+        Even though the model is not super reliable there is still the option to make live predictions.  The live prediction also shows the prediction probabilities 
+        of being active versus voluntarily terminated.  
+    """)
 
-            #             st.write(
-            #                 f"{status}: {probability:.2%}"
-            #             )
-
-            #             st.progress(probability)
-            #     else:
-
-            #         st.error(response.json()["detail"])
-
-            # except requests.exceptions.ConnectionError:
-
-            #     st.error(
-            #         "Could not connect to the FastAPI server. "
-            #         "Make sure the server is running."
-            #     )
-
-            # except requests.exceptions.Timeout:
-
-            #     st.error(
-            #         "The prediction request timed out."
-            #     )
-
-
-
+with tab7:
+    st.header("About the App")
+    st.markdown("""
+        Some things to consider about this app is that it is a great working example of what can come with real employee-level-HR data.  The data that is used in 
+        this app is synthetic data, this is due to many of the features in the data would never be publicly available for a company or workforce.  Things like salary, 
+        gender, marital status, or even cause of termination are features that are not publicly available to do a project on.  Thus, the synthetic data does provide just 
+        enough reality to make a good working example of what a web application like this could become with real workforce data.  It is also worth noting that the random 
+        forest classifier model could actually perform better with real world data and more balanced data than what was used.  So don’t just assume the model is useless 
+        due to unreliable performance metrics, because it could be very useful with the right dataset.
+    """)
