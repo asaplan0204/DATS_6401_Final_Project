@@ -554,9 +554,9 @@ with tab4:
     with col2:
         st.title("Employee Geographic Distribution")
         st.markdown("""
-            Explore the distribution of employees through this interactive map visualization.  Each individual point on the map represents an employee.  
-            When a point is clicked on it will display the employee’s name, department name, department ID, position, state, and zip code.  Each point on the 
-            map is a color that represents the department that the point is in.  
+            Explore the distribution of employees through this interactive map visualization.  Each individual point on the map represents an employee. When a 
+            point is clicked on it will display the employee’s name, department name, department ID, position, state, and zip code.  Each point on the map is a 
+            color that represents the department that the point is in.  
         """)
         st_folium(
             m,
@@ -900,7 +900,7 @@ with tab6:
     """)
 
 with tab7:
-    st.header("About the App")
+    st.header("About the App:")
     st.markdown("""
         Some things to consider about this app is that it is a great working example of what can come with real employee-level-HR data.  The data that is used in 
         this app is synthetic data, this is due to many of the features in the data would never be publicly available for a company or workforce.  Things like salary, 
@@ -908,4 +908,14 @@ with tab7:
         enough reality to make a good working example of what a web application like this could become with real workforce data.  It is also worth noting that the random 
         forest classifier model could actually perform better with real world data and more balanced data than what was used.  So don’t just assume the model is useless 
         due to unreliable performance metrics, because it could be very useful with the right dataset.
+    """)
+
+    st.header("Modalities Used:")
+    st.markdown("""
+        I used a network visualization in order to view the hierarchical structure of the workforce.  The network also allows the users to see the department 
+        each employee is in and who they report to.  I used untraditional text visualizations to learn insights on the employment overview in the workforce.  I say 
+        untraditional due to the fact that the honest frequency charts are not looking at unigrams versus unigrams or bigrams versus bigrams.  However, they are 
+        still honest frequency charts of texts just in an unconventional way of looking at any number of ngram texts versus any number of ngram texts.  I used map 
+        visualizations to look at the geographic distributions of employees within the workforce.  Which gives insights on remote, hybrid, and in person work within 
+        the workforce.
     """)
