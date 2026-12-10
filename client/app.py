@@ -31,7 +31,7 @@ tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs(
 
 with tab1:
     st.header("Question:")
-    st.write("Looking directly at the raw data what trends or patterns can you decipher?")
+    st.write("Looking directly at the raw data what trends or patterns can you decipher about the workforce?")
 
     col1, col2 = st.columns(2)
 
