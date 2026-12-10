@@ -46,7 +46,7 @@ with tab1:
     if st.button("Click to display solution:"):
         st.write("The reality is that identifying trends and patterns of raw data can be and usually is very difficult.  " \
         "A solution to deciphering raw data for the insights it has to offer is visualizing the data.  This web application "
-        "is going to deep dive into a workforce, and examine its hierarchical structure, employment overview, employment " \
+        "is going to take a deep dive into a workforce, and examine its hierarchical structure, employment overview, employment " \
         "distribution, and a random forest classifier.")
 
 with tab2:
@@ -200,8 +200,8 @@ with tab3:
     st.header("Employment Overview")
     st.markdown("""
     Explore the employment overview through interactive bar charts.  Each bar chart represents a different avenue of insights that can 
-    be gained from observing them.  Demographics about the employees can be observed.  Employment status and recruitment can be observed.  
-    Employment performance can be observed.  
+    be gained from observing them.  Demographics about the employees can be observed.  Employment status and recruitment can be observed. Employment performance 
+    can be observed.  
     """)
 
     @st.cache_data
@@ -568,8 +568,8 @@ with tab4:
 with tab5:
     st.header("Random Forest Classifier")
     st.markdown("""
-        This model is investigating employment status, whether an employee is active or if the employee was voluntarily terminated.  
-        The features used are employee sex, marital status, race, salary, department, position, performance score, late days in the last 30 days, 
+        This model is investigating employment status, whether an employee is active or if the employee was voluntarily terminated.  The features 
+        used are employee sex, marital status, race, salary, department, position, performance score, late days in the last 30 days, 
         and absences. The model being used for predictive analytics is a random forest classifier that uses 50 trees per iteration.  The model is 
         trained with 80 percent of the data, and is tested using the other 20 percent of the data.  Under model performance, the feature importance, 
         confusion matrix, and roc curve can be examined.  While under live prediction, users can test the model and make live predictions.  
